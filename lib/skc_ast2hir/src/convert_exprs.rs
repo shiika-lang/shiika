@@ -524,8 +524,10 @@ impl<'hir_maker> HirMaker<'hir_maker> {
                     name
                 )));
             }
-            if !self.ctx_stack.apply_when(&ivar.ty).equals_to(&expr.ty) {
-                // TODO: Subtype (@obj = 1, etc.)
+            if !self
+                .class_dict
+                .conforms(&expr.ty, &self.ctx_stack.apply_when(&ivar.ty))
+            {
                 return Err(error::type_error(&format!(
                     "instance variable `{}' has type {:?} but tried to assign a {:?}",
                     name, ivar.ty, expr.ty

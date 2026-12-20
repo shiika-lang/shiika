@@ -39,4 +39,24 @@ class IvarFn
 end
 unless IvarFn.new.foo == 3; puts "ng IvarFn"; end
 
+# Assign a subtype value to ivar
+class MaybeIvar
+  def initialize(x: Maybe<Int>)
+    var @x = x
+  end
+
+  def set(n: Int)
+    @x = Some.new(n)
+  end
+
+  def clear
+    @x = None
+  end
+end
+let mi = MaybeIvar.new(None)
+mi.set(5)
+unless mi.x.expect("ng MaybeIvar some") == 5; puts "ng MaybeIvar set"; end
+mi.clear
+unless mi.x.none?; puts "ng MaybeIvar clear"; end
+
 puts "ok"
