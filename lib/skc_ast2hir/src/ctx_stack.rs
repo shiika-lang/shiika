@@ -252,6 +252,11 @@ impl CtxStack {
 
     /// Add a local variable to current context
     pub fn declare_lvar(&mut self, name: &str, ty: TermTy, readonly: bool) {
+        self.declare_lvar_(name, ty, readonly, false)
+    }
+
+    /// Declare a lvar. `annotated` is true if it has an explicit type annotation.
+    pub fn declare_lvar_(&mut self, name: &str, ty: TermTy, readonly: bool, annotated: bool) {
         let lvars = self.current_lvars_mut();
         let k = name.to_string();
         let v = CtxLVar {
@@ -259,6 +264,7 @@ impl CtxStack {
             ty,
             readonly,
             captured: false,
+            annotated,
         };
         lvars.insert(k, v);
     }

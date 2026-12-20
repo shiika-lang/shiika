@@ -1,0 +1,30 @@
+# Type annotation on lvar declaration
+var a: Maybe<Int> = None
+a = Some.new(1)
+unless a.expect("ng a some") == 1; puts "ng a"; end
+
+let b: Maybe<Int> = Some.new(2)
+unless b.expect("ng b some") == 2; puts "ng b"; end
+
+# Space before the colon
+var c : Maybe<Int> = None
+c = Some.new(3)
+unless c.expect("ng c some") == 3; puts "ng c"; end
+
+# Captured by a lambda
+var d: Maybe<Int> = None
+let f = fn(n: Int){ d = Some.new(n) }
+f(4)
+unless d.expect("ng d some") == 4; puts "ng d"; end
+
+# Inside a method, using a method type parameter
+class LvarAnnot
+  def self.wrap<T>(x: T) -> Maybe<T>
+    var ret: Maybe<T> = None
+    ret = Some.new(x)
+    ret
+  end
+end
+unless LvarAnnot.wrap(5).expect("ng wrap some") == 5; puts "ng wrap"; end
+
+puts "ok"

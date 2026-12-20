@@ -54,6 +54,15 @@ Reassigning to `x` only allowed for the latter form.
 - `let @a = 1`
 - `var @a = 1`
 
+### Type annotation
+
+The type of a variable is inferred from the initial value. You can also give it explicitly:
+
+- `var x: Maybe<Int> = None`
+- `var @a: Maybe<Int> = None`
+
+The initial value must conform to the annotated type. The type of an annotated local variable is fixed; reassigning a value which does not conform to it is an error. (A local variable without annotation gets widened instead; eg. `var x = None; x = Some.new(1)` is allowed.)
+
 ## Lambda expression
 
 An instance of the classes `Fn0`, `Fn1`, ..., `Fn9` is called a _lambda_. Lambdas can be created by _lambda expression_.

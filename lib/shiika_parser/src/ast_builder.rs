@@ -169,6 +169,7 @@ impl AstBuilder {
     pub fn lvar_decl(
         &self,
         name: String,
+        opt_typ: Option<UnresolvedTypeName>,
         rhs: AstExpression,
         readonly: bool,
         begin: Location,
@@ -179,6 +180,7 @@ impl AstBuilder {
             end,
             AstExpressionBody::LVarDecl {
                 name,
+                opt_typ,
                 rhs: Box::new(rhs),
                 readonly,
             },
