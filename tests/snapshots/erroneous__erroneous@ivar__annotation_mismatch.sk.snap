@@ -1,0 +1,6 @@
+---
+source: tests/erroneous.rs
+expression: compiler_output
+input_file: tests/erroneous/ivar/annotation_mismatch.sk
+---
+instance variable `@x' is declared as TermTy(Int) but tried to assign a TermTy(String)

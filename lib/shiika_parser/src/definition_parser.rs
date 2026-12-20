@@ -566,6 +566,7 @@ impl<'a> Parser<'a> {
                 };
                 self.ast.ivar_decl(
                     param.name.clone(),
+                    None,
                     self.ast.bare_name(&param.name, loc.clone(), loc.clone()),
                     readonly,
                     loc.clone(),

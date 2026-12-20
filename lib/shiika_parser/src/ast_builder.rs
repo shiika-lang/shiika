@@ -188,6 +188,7 @@ impl AstBuilder {
     pub fn ivar_decl(
         &self,
         name: String,
+        opt_typ: Option<UnresolvedTypeName>,
         rhs: AstExpression,
         readonly: bool,
         begin: Location,
@@ -198,6 +199,7 @@ impl AstBuilder {
             end,
             AstExpressionBody::IVarDecl {
                 name,
+                opt_typ,
                 rhs: Box::new(rhs),
                 readonly,
             },

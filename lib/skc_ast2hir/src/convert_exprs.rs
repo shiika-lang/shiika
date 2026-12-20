@@ -75,9 +75,10 @@ impl<'hir_maker> HirMaker<'hir_maker> {
 
             AstExpressionBody::IVarDecl {
                 name,
+                opt_typ,
                 rhs,
                 readonly,
-            } => self.convert_ivar_decl(name, rhs, readonly, &expr.locs),
+            } => self.convert_ivar_decl(name, opt_typ, rhs, readonly, &expr.locs),
 
             AstExpressionBody::IVarAssign { name, rhs } => {
                 self.convert_ivar_assign(name, rhs, &expr.locs)
@@ -476,6 +477,7 @@ impl<'hir_maker> HirMaker<'hir_maker> {
     fn convert_ivar_decl(
         &mut self,
         name: &str,
+        opt_typ: &Option<UnresolvedTypeName>,
         rhs: &AstExpression,
         readonly: &bool,
         locs: &LocationSpan,
@@ -484,11 +486,34 @@ impl<'hir_maker> HirMaker<'hir_maker> {
             return Err(error::ivar_decl_outside_initializer(name, locs));
         }
         let expr = self.convert_expr(rhs)?;
-        let idx = self.declare_ivar(name, &expr.ty, *readonly)?;
+        let ivar_ty = if let Some(typ) = opt_typ {
+            // Has type annotation (`var @a: Maybe<Int> = None`)
+            let namespace = self.ctx_stack.const_scopes().next().unwrap();
+            let ty = self.class_dict.resolve_typename(
+                &namespace,
+                &self.ctx_stack.current_class_typarams(),
+                &self.ctx_stack.current_method_typarams(),
+                typ,
+            )?;
+            crate::type_system::bounds::check_annotation(&self.class_dict, &ty, &typ.locs)?;
+            if !self
+                .class_dict
+                .conforms(&expr.ty, &self.ctx_stack.apply_when(&ty))
+            {
+                return Err(error::type_error(&format!(
+                    "instance variable `{}' is declared as {:?} but tried to assign a {:?}",
+                    name, ty, expr.ty
+                )));
+            }
+            ty
+        } else {
+            expr.ty.clone()
+        };
+        let idx = self.declare_ivar(name, &ivar_ty, *readonly)?;
         crate::type_system::variance::check_ivar(
             &self.class_dict,
             &self.ctx_stack.current_class_typarams(),
-            &expr.ty,
+            &ivar_ty,
             *readonly,
             locs,
         )?;

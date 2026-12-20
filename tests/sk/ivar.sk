@@ -59,4 +59,21 @@ unless mi.x.expect("ng MaybeIvar some") == 5; puts "ng MaybeIvar set"; end
 mi.clear
 unless mi.x.none?; puts "ng MaybeIvar clear"; end
 
+# Type annotation on ivar declaration (#669)
+class AnnotatedIvar
+  def initialize
+    var @x: Maybe<Int> = None
+    let @y: Maybe<Int> = Some.new(7)
+  end
+
+  def set(n: Int)
+    @x = Some.new(n)
+  end
+end
+let ai = AnnotatedIvar.new
+unless ai.x.none?; puts "ng AnnotatedIvar initial"; end
+ai.set(6)
+unless ai.x.expect("ng AnnotatedIvar some") == 6; puts "ng AnnotatedIvar set"; end
+unless ai.y.expect("ng AnnotatedIvar let some") == 7; puts "ng AnnotatedIvar let"; end
+
 puts "ok"
