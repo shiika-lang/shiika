@@ -56,12 +56,22 @@ impl<'a> Parser<'a> {
                     let name = s.to_string();
                     self.consume_token()?;
                     self.skip_ws()?;
+                    // Optional type annotation (`var @a: Maybe<Int> = None`)
+                    let opt_typ = if self.current_token_is(Token::Colon) {
+                        self.consume_token()?;
+                        self.skip_ws()?;
+                        let typ = self.parse_typ()?;
+                        self.skip_ws()?;
+                        Some(typ)
+                    } else {
+                        None
+                    };
                     self.expect(Token::Equal)?;
                     self.skip_wsn()?;
                     let rhs = self.parse_operator_expr()?;
                     let readonly = token == Token::KwLet;
                     let end = self.lexer.location();
-                    expr = self.ast.ivar_decl(name, rhs, readonly, begin, end);
+                    expr = self.ast.ivar_decl(name, opt_typ, rhs, readonly, begin, end);
                 }
                 token => return Err(parse_error!(self, "invalid var name: {:?}", token)),
             }

@@ -68,6 +68,16 @@ taro.age += 1
 taro.name = "Jiro" # This is error because @name is not declared with `var`.
 ```
 
+The type of an instance variable is inferred from its initial value. If you want a wider type than that, write a type annotation:
+
+```sk
+class Counter
+  def initialize
+    var @last: Maybe<Int> = None
+  end
+end
+```
+
 ## Visibility
 
 Shiika does not have visibility specifier like `private` or `protected`. Conventionally, it is preferred to prefix `_` for instance variables which are intended "internal".

@@ -58,6 +58,20 @@ end
 
 Instance variables are readonly by default. To make it reassignable, declare it with `var`.
 
+### Type annotation
+
+The type of an instance variable is inferred from the initial value. You can also give it explicitly with a type annotation. The initial value must conform to the annotated type.
+
+```sk
+class Node
+  def initialize
+    var @next: Maybe<Node> = None
+  end
+end
+```
+
+Without the annotation, the type of `@next` would be `Maybe::None` and `Some` could not be assigned to it later.
+
 ## Accessors
 
 For each instance variable, accessor methods are automatically defined unless they are defined explicitly.
