@@ -1,6 +1,6 @@
 HELLO_TXT_PATH = "tests/tmp/hello.txt"
 
-# Readable#lines, #read_line
+# IO::Readable#lines, #read_line
 File.write(HELLO_TXT_PATH, "hello\nworld")
 File.open(HELLO_TXT_PATH) do |f|
   match f.lines

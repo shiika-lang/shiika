@@ -37,13 +37,13 @@ base class Object
 
   # Prints message to stdout.
   def print(s: String)
-    STDOUT.write(s).unwrap
-    STDOUT.flush.unwrap
+    IO::STDOUT.write(s).unwrap
+    IO::STDOUT.flush.unwrap
   end
 
   # Prints message and a newline to stdout.
   def puts(s: String)
-    STDOUT.puts(s).unwrap
+    IO::STDOUT.puts(s).unwrap
   end
 
   # Stop execution for a while.

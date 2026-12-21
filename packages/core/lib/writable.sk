@@ -1,21 +1,23 @@
 require "./result.sk"
 
-# A module for objects which data can be written to (eg. `File`, `STDOUT`.)
-# This is the counterpart of `Readable`.
-#
-# Classes which implement this module are expected to buffer the written
-# data by themselves. In other words, there is no separate "buffered writer";
-# call `flush` to make sure the data is actually written out.
-module Writable
-  # Writes `s`. The data may be buffered until `flush` is called.
-  requirement write(s: String) -> Result<Void>
+module IO
+  # A module for objects which data can be written to (eg. `File`, `IO::STDOUT`.)
+  # This is the counterpart of `Readable`.
+  #
+  # Classes which implement this module are expected to buffer the written
+  # data by themselves. In other words, there is no separate "buffered writer";
+  # call `flush` to make sure the data is actually written out.
+  module Writable
+    # Writes `s`. The data may be buffered until `flush` is called.
+    requirement write(s: String) -> Result<Void>
 
-  # Writes out the buffered data.
-  requirement flush -> Result<Void>
+    # Writes out the buffered data.
+    requirement flush -> Result<Void>
 
-  # Writes `s` and a newline.
-  def puts(s: String) -> Result<Void>
-    write(s).try!
-    write("\n")
+    # Writes `s` and a newline.
+    def puts(s: String) -> Result<Void>
+      write(s).try!
+      write("\n")
+    end
   end
 end

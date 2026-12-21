@@ -1,6 +1,6 @@
 PATH = "tests/tmp/writable.txt"
 
-# File.create, Writable#write, Writable#puts
+# File.create, IO::Writable#write, IO::Writable#puts
 let r = File.create(PATH) do |f|
   f.write("hello").unwrap
   f.puts(" world").unwrap
@@ -30,9 +30,9 @@ File.create(PATH) do |f|
   unless f.read.fail?; puts "read from write-only file should fail"; end
 end
 
-# Use a File as a Writable
+# Use a File as an IO::Writable
 class WritableTest
-  def self.write_to(w: Writable)
+  def self.write_to(w: IO::Writable)
     w.puts("via Writable").unwrap
   end
 end
@@ -41,10 +41,10 @@ File.create(PATH) do |f|
 end
 unless File.read(PATH).unwrap == "via Writable\n"; puts "Writable as type failed"; end
 
-# STDOUT, STDERR
-STDOUT.write("").unwrap
-STDOUT.flush.unwrap
-STDERR.write("").unwrap
-STDOUT.write("o").unwrap
+# IO::STDOUT, IO::STDERR
+IO::STDOUT.write("").unwrap
+IO::STDOUT.flush.unwrap
+IO::STDERR.write("").unwrap
+IO::STDOUT.write("o").unwrap
 print "k"
-STDOUT.puts("").unwrap
+IO::STDOUT.puts("").unwrap

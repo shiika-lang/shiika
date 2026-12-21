@@ -38,7 +38,7 @@ class File
   # TODO: will we need this?
   # def close
 
-  implement Readable
+  implement IO::Readable
     def fill_buf -> Result<String>
       _fill_buf
     end
@@ -48,7 +48,7 @@ class File
     end
   end
 
-  implement Writable
+  implement IO::Writable
     def write(s: String) -> Result<Void>
       _write(s)
     end
