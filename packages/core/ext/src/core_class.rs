@@ -8,5 +8,6 @@ mod mutable_string;
 mod object;
 mod random;
 mod shiika_internal;
+mod stdio;
 mod string;
 mod time;

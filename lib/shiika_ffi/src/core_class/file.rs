@@ -1,6 +1,6 @@
 use crate::core_class::SkString;
 use std::fs::File;
-use std::io::BufReader;
+use std::io::{BufReader, BufWriter};
 
 #[repr(C)]
 #[derive(Debug)]
@@ -20,24 +20,33 @@ pub struct ShiikaFile {
     pub vtable: *const u8,
     pub class_obj: *const u8,
     pub path: SkString,
-    /// Raw pointer to a heap-allocated BufReader<File>.
-    /// Stored in the slot of Shiika ivar `@file: Object`.
-    pub buf_reader_ptr: *mut BufReader<File>,
+    /// Raw pointer to a heap-allocated FileInner.
+    /// Stored in the slot of Shiika ivar `@inner: Shiika::Internal::Ptr`.
+    pub inner_ptr: *mut FileInner,
+}
+
+/// Rust-side state of a `File`.
+/// `reader` is set when the file is opened for reading, and `writer` is set
+/// when the file is opened for writing.
+#[derive(Debug, Default)]
+pub struct FileInner {
+    pub reader: Option<BufReader<File>>,
+    pub writer: Option<BufWriter<File>>,
 }
 
 impl SkFile {
-    /// Mutable reference to the BufReader stored in `@file`.
-    pub fn buf_reader_mut(&mut self) -> &mut BufReader<File> {
-        unsafe { &mut *(*self.0).buf_reader_ptr }
+    /// Mutable reference to the FileInner stored in `@inner`.
+    pub fn inner_mut(&mut self) -> &mut FileInner {
+        unsafe { &mut *(*self.0).inner_ptr }
     }
 
-    pub fn set_buf_reader(&mut self, br: BufReader<File>) {
+    pub fn set_inner(&mut self, inner: FileInner) {
         unsafe {
-            (*self.0).buf_reader_ptr = Box::into_raw(Box::new(br));
+            (*self.0).inner_ptr = Box::into_raw(Box::new(inner));
         }
     }
 
-    pub fn buf_reader_raw(&self) -> *mut BufReader<File> {
-        unsafe { (*self.0).buf_reader_ptr }
+    pub fn inner_raw(&self) -> *mut FileInner {
+        unsafe { (*self.0).inner_ptr }
     }
 }

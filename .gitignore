@@ -16,5 +16,6 @@
 /target
 /tests/tmp.*
 /tests/tmp/hello.txt
+/tests/tmp/writable.txt
 /tests/new_runtime/*.out
 /tests/new_runtime/*.actual_out

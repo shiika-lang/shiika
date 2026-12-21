@@ -45,6 +45,8 @@ pub extern "C" fn chiika_start_tokio() {
     register_threads_to_gc(&mut builder);
     let runtime = builder.build().unwrap();
     runtime.block_on(poller);
+    // Write out data remaining in the buffer of `STDOUT`.
+    let _ = std::io::Write::flush(&mut std::io::stdout());
     // Leak the tokio runtime instead of dropping it. Dropping it shuts down the
     // blocking pool, which joins its worker threads and frees each thread's name
     // CString through GC_free. Since bdwgc is the global allocator and may have
