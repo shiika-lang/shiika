@@ -261,6 +261,8 @@ pub enum AstExpressionBody {
     },
     LVarDecl {
         name: String,
+        /// Type annotation (eg. `Maybe<Int>` of `var a: Maybe<Int> = None`)
+        opt_typ: Option<UnresolvedTypeName>,
         rhs: Box<AstExpression>,
         readonly: bool,
     },

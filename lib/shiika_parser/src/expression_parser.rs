@@ -45,27 +45,35 @@ impl<'a> Parser<'a> {
                     let name = s.to_string();
                     self.consume_token()?;
                     self.skip_ws()?;
+                    let opt_typ = self.parse_opt_var_type_annotation()?;
                     self.expect(Token::Equal)?;
                     self.skip_wsn()?;
                     let rhs = self.parse_operator_expr()?;
                     let readonly = token == Token::KwLet;
                     let end = self.lexer.location();
-                    expr = self.ast.lvar_decl(name, rhs, readonly, begin, end);
+                    expr = self.ast.lvar_decl(name, opt_typ, rhs, readonly, begin, end);
+                }
+                Token::KeyName(s) => {
+                    // `var a: Int = 1` (`a:` is lexed as a KeyName)
+                    let name = s.to_string();
+                    self.consume_token()?;
+                    self.skip_ws()?;
+                    let typ = self.parse_typ()?;
+                    self.skip_ws()?;
+                    self.expect(Token::Equal)?;
+                    self.skip_wsn()?;
+                    let rhs = self.parse_operator_expr()?;
+                    let readonly = token == Token::KwLet;
+                    let end = self.lexer.location();
+                    expr = self
+                        .ast
+                        .lvar_decl(name, Some(typ), rhs, readonly, begin, end);
                 }
                 Token::IVar(s) => {
                     let name = s.to_string();
                     self.consume_token()?;
                     self.skip_ws()?;
-                    // Optional type annotation (`var @a: Maybe<Int> = None`)
-                    let opt_typ = if self.current_token_is(Token::Colon) {
-                        self.consume_token()?;
-                        self.skip_ws()?;
-                        let typ = self.parse_typ()?;
-                        self.skip_ws()?;
-                        Some(typ)
-                    } else {
-                        None
-                    };
+                    let opt_typ = self.parse_opt_var_type_annotation()?;
                     self.expect(Token::Equal)?;
                     self.skip_wsn()?;
                     let rhs = self.parse_operator_expr()?;
@@ -80,6 +88,18 @@ impl<'a> Parser<'a> {
         }
         self.lv -= 1;
         Ok(expr)
+    }
+
+    /// Parse the optional type annotation of `var`/`let` (`: Type`)
+    fn parse_opt_var_type_annotation(&mut self) -> Result<Option<UnresolvedTypeName>, Error> {
+        if !self.current_token_is(Token::Colon) {
+            return Ok(None);
+        }
+        self.consume_token()?;
+        self.skip_ws()?;
+        let typ = self.parse_typ()?;
+        self.skip_ws()?;
+        Ok(Some(typ))
     }
 
     /// a if b

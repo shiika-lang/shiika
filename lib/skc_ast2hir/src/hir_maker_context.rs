@@ -187,6 +187,9 @@ pub struct CtxLVar {
     pub ty: TermTy,
     pub readonly: bool,
     pub captured: bool,
+    /// true if declared with a type annotation (`var a: T = ...`).
+    /// The type of such lvar does not change on reassignment.
+    pub annotated: bool,
 }
 
 pub type CtxLVars = HashMap<String, CtxLVar>;

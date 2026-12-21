@@ -6,6 +6,9 @@ use skc_hir::*;
 #[derive(Debug)]
 pub(super) struct LVarInfo {
     pub ty: TermTy,
+    /// true if the type is given explicitly (type annotation or parameter type)
+    /// and therefore must not be changed on reassignment
+    pub annotated: bool,
     pub detail: LVarDetail,
     /// The position of this lvar in the source text
     pub locs: LocationSpan,

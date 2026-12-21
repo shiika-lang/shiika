@@ -1,0 +1,6 @@
+---
+source: tests/erroneous.rs
+expression: compiler_output
+input_file: tests/erroneous/lvar/annotated_reassign_mismatch.sk
+---
+variable a is TermTy(Maybe<Int>) but tried to assign a TermTy(Int)

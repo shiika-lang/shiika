@@ -65,9 +65,10 @@ impl<'hir_maker> HirMaker<'hir_maker> {
 
             AstExpressionBody::LVarDecl {
                 name,
+                opt_typ,
                 rhs,
                 readonly,
-            } => self.convert_lvar_decl(name, rhs, readonly, &expr.locs),
+            } => self.convert_lvar_decl(name, opt_typ, rhs, readonly, &expr.locs),
 
             AstExpressionBody::LVarAssign { name, rhs } => {
                 self.convert_lvar_assign(name, rhs, &expr.locs)
@@ -419,6 +420,7 @@ impl<'hir_maker> HirMaker<'hir_maker> {
     fn convert_lvar_decl(
         &mut self,
         name: &str,
+        opt_typ: &Option<UnresolvedTypeName>,
         rhs: &AstExpression,
         readonly: &bool,
         locs: &LocationSpan,
@@ -426,9 +428,27 @@ impl<'hir_maker> HirMaker<'hir_maker> {
         if self._lookup_var(name, locs.clone())?.is_some() {
             return Err(error::lvar_redeclaration(name, locs));
         }
-        let expr = self.convert_expr(rhs)?;
-        self.ctx_stack
-            .declare_lvar(name, expr.ty.clone(), *readonly);
+        let mut expr = self.convert_expr(rhs)?;
+        if let Some(typ) = opt_typ {
+            // Has type annotation (`var a: Maybe<Int> = None`)
+            let ty = self.resolve_var_type_annotation(typ)?;
+            if !self
+                .class_dict
+                .conforms(&expr.ty, &self.ctx_stack.apply_when(&ty))
+            {
+                return Err(error::type_error(&format!(
+                    "local variable `{}' is declared as {:?} but tried to assign a {:?}",
+                    name, ty, expr.ty
+                )));
+            }
+            if expr.ty != ty {
+                expr = Hir::bit_cast(ty.clone(), expr);
+            }
+            self.ctx_stack.declare_lvar_(name, ty, *readonly, true);
+        } else {
+            self.ctx_stack
+                .declare_lvar(name, expr.ty.clone(), *readonly);
+        }
         Ok(Hir::lvar_decl(
             name.to_string(),
             expr,
@@ -446,7 +466,19 @@ impl<'hir_maker> HirMaker<'hir_maker> {
     ) -> Result<HirExpression> {
         let expr = self.convert_expr(rhs)?;
         if let (Some(mut lvar_info), opt_cidx) = self._find_var(name, locs.clone(), true)? {
-            if lvar_info.ty != expr.ty {
+            if lvar_info.annotated {
+                // The type is fixed by the type annotation
+                if !self
+                    .class_dict
+                    .conforms(&expr.ty, &self.ctx_stack.apply_when(&lvar_info.ty))
+                {
+                    return Err(type_checking::invalid_reassign_error(
+                        &lvar_info.ty,
+                        &expr.ty,
+                        name,
+                    ));
+                }
+            } else if lvar_info.ty != expr.ty {
                 if let Some(t) = self
                     .class_dict
                     .nearest_common_ancestor(&lvar_info.ty, &expr.ty)
@@ -488,14 +520,7 @@ impl<'hir_maker> HirMaker<'hir_maker> {
         let expr = self.convert_expr(rhs)?;
         let ivar_ty = if let Some(typ) = opt_typ {
             // Has type annotation (`var @a: Maybe<Int> = None`)
-            let namespace = self.ctx_stack.const_scopes().next().unwrap();
-            let ty = self.class_dict.resolve_typename(
-                &namespace,
-                &self.ctx_stack.current_class_typarams(),
-                &self.ctx_stack.current_method_typarams(),
-                typ,
-            )?;
-            crate::type_system::bounds::check_annotation(&self.class_dict, &ty, &typ.locs)?;
+            let ty = self.resolve_var_type_annotation(typ)?;
             if !self
                 .class_dict
                 .conforms(&expr.ty, &self.ctx_stack.apply_when(&ty))
@@ -572,6 +597,19 @@ impl<'hir_maker> HirMaker<'hir_maker> {
         } else {
             Err(error::assign_to_undeclared_ivar(name, locs))
         }
+    }
+
+    /// Resolve the type annotation of `var`/`let` (`var a: T = ...`)
+    fn resolve_var_type_annotation(&self, typ: &UnresolvedTypeName) -> Result<TermTy> {
+        let namespace = self.ctx_stack.const_scopes().next().unwrap();
+        let ty = self.class_dict.resolve_typename(
+            &namespace,
+            &self.ctx_stack.current_class_typarams(),
+            &self.ctx_stack.current_method_typarams(),
+            typ,
+        )?;
+        crate::type_system::bounds::check_annotation(&self.class_dict, &ty, &typ.locs)?;
+        Ok(ty)
     }
 
     /// Declare a new ivar
@@ -865,6 +903,7 @@ impl<'hir_maker> HirMaker<'hir_maker> {
                     };
                     let lvar_info = LVarInfo {
                         ty: lvar.ty.clone(),
+                        annotated: lvar.annotated,
                         detail: LVarDetail::OuterScope_ {
                             readonly: lvar.readonly,
                         },
@@ -875,6 +914,7 @@ impl<'hir_maker> HirMaker<'hir_maker> {
                 } else {
                     let lvar_info = LVarInfo {
                         ty: lvar.ty.clone(),
+                        annotated: lvar.annotated,
                         detail: LVarDetail::CurrentScope {
                             name: name.to_string(),
                         },
@@ -908,6 +948,7 @@ impl<'hir_maker> HirMaker<'hir_maker> {
                     };
                     let lvar_info = LVarInfo {
                         ty: param.ty.clone(),
+                        annotated: true,
                         detail: LVarDetail::OuterScope_ { readonly: true },
                         locs,
                     };
@@ -925,6 +966,7 @@ impl<'hir_maker> HirMaker<'hir_maker> {
                     };
                     let lvar_info = LVarInfo {
                         ty: param.ty.clone(),
+                        annotated: true,
                         detail,
                         locs,
                     };
