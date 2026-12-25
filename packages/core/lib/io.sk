@@ -1,0 +1,10 @@
+require "./io/readable.sk"
+require "./io/writable.sk"
+require "./io/stdout.sk"
+require "./io/stderr.sk"
+
+# Namespace for I/O related modules and classes.
+module IO
+  STDOUT = Stdout.new
+  STDERR = Stderr.new
+end

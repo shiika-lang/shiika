@@ -1,5 +1,4 @@
-require "./readable.sk"
-require "./writable.sk"
+require "./io.sk"
 
 class File
   # `@inner` holds a pointer to the Rust-side data (see `FileInner`)

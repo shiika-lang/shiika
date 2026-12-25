@@ -1,4 +1,4 @@
-require "./result.sk"
+require "../result.sk"
 
 module IO
   # A module for objects which data can be written to (eg. `File`, `IO::STDOUT`.)

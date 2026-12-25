@@ -1,0 +1,20 @@
+require "./writable.sk"
+
+module IO
+  # The standard error. Use `IO::STDERR` to get the instance.
+  # The output is not buffered.
+  class Stderr
+    native def _write(s: String) -> Result<Void>
+    native def _flush -> Result<Void>
+
+    implement Writable
+      def write(s: String) -> Result<Void>
+        _write(s)
+      end
+
+      def flush -> Result<Void>
+        _flush
+      end
+    end
+  end
+end

@@ -1,4 +1,4 @@
-require "./result.sk"
+require "../result.sk"
 
 module IO
   module Readable

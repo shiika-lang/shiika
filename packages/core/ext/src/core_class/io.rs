@@ -1,4 +1,4 @@
-//! Rust implementation of `Stdout` and `Stderr`.
+//! Rust implementation of `IO::Stdout` and `IO::Stderr`.
 use shiika_ffi::core_class::{SkObject, SkResult, SkString, SkVoid};
 use shiika_ffi_macro::shiika_method;
 use std::io::{stderr, stdout, Write};
