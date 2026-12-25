@@ -1,0 +1,50 @@
+PATH = "tests/tmp/writable.txt"
+
+# File.create, IO::Writable#write, IO::Writable#puts
+let r = File.create(PATH) do |f|
+  f.write("hello").unwrap
+  f.puts(" world").unwrap
+  f.puts("bye").unwrap
+  1
+end
+match r
+when Ok(v)
+  unless v == 1; puts "File.create returned \{v}"; end
+when Fail(e)
+  puts "File.create failed: #{e}"
+end
+match File.read(PATH)
+when Ok(s)
+  unless s == "hello world\nbye\n"; puts "File.create wrote wrong content: \{s}"; end
+when Fail(e)
+  puts "File.read failed: #{e}"
+end
+
+# Writing to a file opened for reading fails
+File.open(PATH) do |f|
+  unless f.write("x").fail?; puts "write to read-only file should fail"; end
+end
+
+# Reading from a file opened for writing fails
+File.create(PATH) do |f|
+  unless f.read.fail?; puts "read from write-only file should fail"; end
+end
+
+# Use a File as an IO::Writable
+class WritableTest
+  def self.write_to(w: IO::Writable)
+    w.puts("via Writable").unwrap
+  end
+end
+File.create(PATH) do |f|
+  WritableTest.write_to(f)
+end
+unless File.read(PATH).unwrap == "via Writable\n"; puts "Writable as type failed"; end
+
+# IO::STDOUT, IO::STDERR
+IO::STDOUT.write("").unwrap
+IO::STDOUT.flush.unwrap
+IO::STDERR.write("").unwrap
+IO::STDOUT.write("o").unwrap
+print "k"
+IO::STDOUT.puts("").unwrap

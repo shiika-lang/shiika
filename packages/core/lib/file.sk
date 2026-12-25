@@ -1,17 +1,35 @@
-require "./readable.sk"
+require "./io.sk"
 
 class File
+  # `@inner` holds a pointer to the Rust-side data (see `FileInner`)
+  def initialize(@path: String, @inner: Shiika::Internal::Ptr)
+  end
+
   native def self._open(path: String) -> Result<File>
+  native def self._create(path: String) -> Result<File>
   native def _fill_buf -> Result<String>
   native def _consume(n_bytes: Int)
+  native def _write(s: String) -> Result<Void>
+  native def _flush -> Result<Void>
 
   native def self.read(path: String) -> Result<String>
 
   native def self.write(path: String, content: String) -> Result<Void>
 
+  # Opens the file at `path` for reading and calls `f` with it.
   def self.open<V>(path: String, f: Fn1<File,V>) -> Result<V>
     let file = File._open(path).try!
     let v = f(file)
+    #file.close
+    Ok.new(v)
+  end
+
+  # Creates (or truncates) the file at `path` for writing and calls `f` with it.
+  # The written data is flushed after `f` returns.
+  def self.create<V>(path: String, f: Fn1<File,V>) -> Result<V>
+    let file = File._create(path).try!
+    let v = f(file)
+    file.flush.try!
     #file.close
     Ok.new(v)
   end
@@ -19,13 +37,23 @@ class File
   # TODO: will we need this?
   # def close
 
-  implement Readable
+  implement IO::Readable
     def fill_buf -> Result<String>
       _fill_buf
     end
 
     def consume(n_bytes: Int)
       _consume(n_bytes)
+    end
+  end
+
+  implement IO::Writable
+    def write(s: String) -> Result<Void>
+      _write(s)
+    end
+
+    def flush -> Result<Void>
+      _flush
     end
   end
 end

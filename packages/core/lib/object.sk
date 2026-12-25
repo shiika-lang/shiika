@@ -1,8 +1,6 @@
 base class Object
   native_async def panic(msg: String) -> Never
   native_async def sleep_sec(sec: Int)
-  native_async def print(s: String)
-  native_async def puts(s: String)
 
   # Returns the class which this object belongs to.
   native_async def class -> Class
@@ -38,10 +36,15 @@ base class Object
   # panic(msg: String) -> Never
 
   # Prints message to stdout.
-  # print(s: String)
+  def print(s: String)
+    IO::STDOUT.write(s).unwrap
+    IO::STDOUT.flush.unwrap
+  end
 
   # Prints message and a newline to stdout.
-  # puts(s: String)
+  def puts(s: String)
+    IO::STDOUT.puts(s).unwrap
+  end
 
   # Stop execution for a while.
   # sleep(sec: Float)

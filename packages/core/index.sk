@@ -17,6 +17,8 @@ require "./lib/maybe.sk"
 require "./lib/metaclass.sk"
 # require "./lib/mutable_string.sk"
 require "./lib/never.sk"
+# io.sk defines IO::STDOUT used in object.sk
+require "./lib/io.sk"
 require "./lib/object.sk"
 require "./lib/pair.sk"
 require "./lib/random.sk"
