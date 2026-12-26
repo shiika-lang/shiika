@@ -1,0 +1,12 @@
+---
+source: tests/erroneous.rs
+expression: compiler_output
+input_file: tests/erroneous/typaram/class_as_instance_arg.sk
+---
+Error: the argument `x' of `A#g' should be T but got T
+   ╭─[tests/erroneous/typaram/class_as_instance_arg.sk:8:7]
+   │
+ 8 │     g(T)
+   │       ┬  
+   │       ╰── T
+───╯

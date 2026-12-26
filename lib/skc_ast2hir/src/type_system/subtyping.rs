@@ -13,7 +13,7 @@ pub fn conforms(c: &ClassDict, ty1: &TermTy, ty2: &TermTy) -> bool {
     } else {
         match (&ty1.body, &ty2.body) {
             (TyBody::TyPara(ref1), TyBody::TyPara(ref2)) => {
-                if ref1.kind == ref2.kind && ref1.idx == ref2.idx && ref1.name == ref2.name {
+                if ref1 == ref2 {
                     // Same typaram (bounds may differ in how they are written)
                     true
                 } else {
@@ -21,13 +21,14 @@ pub fn conforms(c: &ClassDict, ty1: &TermTy, ty2: &TermTy) -> bool {
                     // known to be a subtype of the lower bound of `ref2`
                     conforms(
                         c,
-                        &ref1.upper_bound.to_term_ty(),
+                        &ty1.upper_bound().into_term_ty(),
                         &ref2.lower_bound.to_term_ty(),
                     )
                 }
             }
-            (TyBody::TyPara(ref1), _) => {
-                let u1 = ref1.upper_bound.to_term_ty();
+            (TyBody::TyPara(_), _) => {
+                // Note: when `ty1` is `as_class`, this is a metaclass (eg. `Meta:Int`)
+                let u1 = ty1.upper_bound().into_term_ty();
                 conforms(c, &u1, ty2)
             }
             (_, TyBody::TyPara(ref2)) => {

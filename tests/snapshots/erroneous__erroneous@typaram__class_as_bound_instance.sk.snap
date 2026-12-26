@@ -1,0 +1,12 @@
+---
+source: tests/erroneous.rs
+expression: compiler_output
+input_file: tests/erroneous/typaram/class_as_bound_instance.sk
+---
+Error: method A#f should return Int but returns T
+   ╭─[tests/erroneous/typaram/class_as_bound_instance.sk:4:5]
+   │
+ 4 │     T
+   │     ┬  
+   │     ╰── This returns T but should be Int
+───╯

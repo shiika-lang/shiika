@@ -1,0 +1,7 @@
+# `T` is a class object, not an instance of `Int`
+class A<T: Int>
+  def f -> Int
+    T
+  end
+end
+A<Int>.new.f

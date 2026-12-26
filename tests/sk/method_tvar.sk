@@ -4,8 +4,14 @@ class Main
     a.push(x)
     a
   end
+
+  # Method-wise type argument as a class object
+  def self.get<T> -> Class
+    T
+  end
 end
 let ary = Main.foo(1)
 puts "ng" unless ary[0] == 1
+puts "ng get" unless Main.get<Int> == Int
 
 puts "ok"

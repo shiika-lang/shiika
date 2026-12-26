@@ -35,4 +35,34 @@ end
 puts "ng block" unless Bar<Int>.new.make_in_block.class.name == "Array<Int>"
 puts "ng nested block" unless Bar<Int>.new.make_in_nested_block.class.name == "Array<Int>"
 
+# Class-wise type argument as a class object
+class Baz<T>
+  def self.id(c: Class) -> Class
+    c
+  end
+
+  def get -> Class
+    T
+  end
+
+  def get_by_return -> Class
+    return T
+  end
+
+  def get_via_arg -> Class
+    Baz.id(T)
+  end
+end
+puts "ng get" unless Baz<Int>.new.get == Int
+puts "ng get_by_return" unless Baz<Int>.new.get_by_return == Int
+puts "ng get_via_arg" unless Baz<Int>.new.get_via_arg == Int
+
+# With an upper bound
+class Bounded<T: Equatable>
+  def get -> Class
+    T
+  end
+end
+puts "ng bounded" unless Bounded<Int>.new.get == Int
+
 puts "ok"
