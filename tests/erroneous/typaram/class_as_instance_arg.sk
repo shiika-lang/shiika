@@ -1,0 +1,11 @@
+# `T` is a class object, not a value of type `T`
+class A<T>
+  def g(x: T) -> T
+    x
+  end
+
+  def f -> T
+    g(T)
+  end
+end
+A<Int>.new.f
