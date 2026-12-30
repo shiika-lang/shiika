@@ -19,6 +19,18 @@ fn define_class_struct(gen: &mut CodeGen, class: &MirClass) {
         "Bool" => vec![gen.context.bool_type().into()],
         "Int" => vec![gen.context.i64_type().into()],
         "Float" => vec![gen.context.f64_type().into()],
+        // These classes have no Shiika-level ivars but their Rust-side struct
+        // (`ShiikaString` etc. in lib/shiika_ffi) has a pointer field after
+        // the header. Reserve a slot for it so that objects allocated by
+        // Shiika (e.g. `Random.new`) are large enough.
+        "String" | "MutableString" | "Array" | "Random" => {
+            debug_assert!(
+                class.ivars.is_empty(),
+                "{} must not have Shiika-level ivars",
+                class.name
+            );
+            vec![gen.ptr_type().into()]
+        }
         _ => class
             .ivars
             .iter()
